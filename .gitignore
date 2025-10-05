@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+app.db
+app.db-journal
+.venv/
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+
