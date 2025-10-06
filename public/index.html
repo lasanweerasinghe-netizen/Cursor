@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Ticket Management System - Customer Concern Management</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-train me-2"></i>
+                Train Management System
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#concerns">
+                            <i class="fas fa-exclamation-circle me-1"></i>Concerns
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#refunds">
+                            <i class="fas fa-money-bill-wave me-1"></i>Refunds
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#trains">
+                            <i class="fas fa-train me-1"></i>Train Status
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#reviews">
+                            <i class="fas fa-star me-1"></i>Reviews
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationDropdown" 
+                           role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            <span class="badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" 
+                                  id="notification-badge" style="display: none;">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="notification-list">
+                            <li><h6 class="dropdown-header">Notifications</h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-muted">No new notifications</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" 
+                           role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span id="user-name">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#profile"><i class="fas fa-user me-1"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="#settings"><i class="fas fa-cog me-1"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt me-1"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <!-- Authentication Section (Hidden when logged in) -->
+        <div id="auth-section" class="row justify-content-center">
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h4><i class="fas fa-sign-in-alt me-2"></i>Login</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username/Email</label>
+                                <input type="text" class="form-control" id="username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-sign-in-alt me-1"></i>Login
+                            </button>
+                        </form>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            <small class="text-muted">Don't have an account? 
+                                <a href="#" onclick="showRegisterForm()">Register here</a>
+                            </small>
+                        </div>
+                        
+                        <!-- Demo Accounts -->
+                        <div class="mt-3">
+                            <small class="text-muted d-block mb-2">Demo Accounts:</small>
+                            <button class="btn btn-outline-secondary btn-sm me-2 mb-2" 
+                                    onclick="fillDemoLogin('passenger1', 'password123')">
+                                Passenger
+                            </button>
+                            <button class="btn btn-outline-info btn-sm mb-2" 
+                                    onclick="fillDemoLogin('customer_service1', 'password123')">
+                                Customer Service
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Application (Hidden when not logged in) -->
+        <div id="app-section" style="display: none;">
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="section">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h2><i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard</h2>
+                        <p class="text-muted">Welcome to the Customer Concern Management System</p>
+                    </div>
+                </div>
+                
+                <!-- Statistics Cards -->
+                <div class="row mb-4" id="stats-cards">
+                    <!-- Dynamic stats cards will be loaded here -->
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-clock me-1"></i>Recent Activity</h5>
+                            </div>
+                            <div class="card-body" id="recent-activity">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-plus me-1"></i>Quick Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" onclick="showNewConcernModal()">
+                                        <i class="fas fa-plus-circle me-1"></i>Submit New Concern
+                                    </button>
+                                    <button class="btn btn-outline-secondary" onclick="showTrainStatus()">
+                                        <i class="fas fa-train me-1"></i>Check Train Status
+                                    </button>
+                                    <button class="btn btn-outline-info" onclick="showBookingSearch()">
+                                        <i class="fas fa-search me-1"></i>Search Bookings
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concerns Section -->
+            <div id="concerns-section" class="section" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h2><i class="fas fa-exclamation-circle me-2 text-primary"></i>Customer Concerns</h2>
+                            <button class="btn btn-primary" onclick="showNewConcernModal()">
+                                <i class="fas fa-plus me-1"></i>New Concern
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <select class="form-select" id="concern-status-filter">
+                                    <option value="">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="concern-type-filter">
+                                    <option value="">All Types</option>
+                                    <option value="booking_issue">Booking Issue</option>
+                                    <option value="refund_request">Refund Request</option>
+                                    <option value="train_inquiry">Train Inquiry</option>
+                                    <option value="complaint">Complaint</option>
+                                    <option value="feedback">Feedback</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="concern-priority-filter">
+                                    <option value="">All Priorities</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-outline-secondary w-100" onclick="loadConcerns()">
+                                    <i class="fas fa-filter me-1"></i>Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Concerns List -->
+                <div class="card">
+                    <div class="card-body">
+                        <div id="concerns-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading concerns...
+                            </div>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav id="concerns-pagination" class="mt-4">
+                            <!-- Pagination will be loaded here -->
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Refunds Section -->
+            <div id="refunds-section" class="section" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h2><i class="fas fa-money-bill-wave me-2 text-primary"></i>Refund Management</h2>
+                        <p class="text-muted">Manage refund requests and processing</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div id="refunds-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading refunds...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trains Section -->
+            <div id="trains-section" class="section" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h2><i class="fas fa-train me-2 text-primary"></i>Train Status & Information</h2>
+                        <p class="text-muted">Real-time train status and schedules</p>
+                    </div>
+                </div>
+                
+                <!-- Train Search -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-search me-1"></i>Search Trains</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="train-source" placeholder="From Station">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="train-destination" placeholder="To Station">
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-primary w-100" onclick="searchTrains()">
+                                    <i class="fas fa-search me-1"></i>Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div id="trains-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading trains...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div id="reviews-section" class="section" style="display: none;">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h2><i class="fas fa-star me-2 text-primary"></i>Customer Reviews</h2>
+                        <p class="text-muted">View and manage customer feedback</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div id="reviews-list">
+                            <div class="text-center text-muted">
+                                <i class="fas fa-spinner fa-spin"></i> Loading reviews...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- New Concern Modal -->
+    <div class="modal fade" id="newConcernModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus-circle me-2"></i>Submit New Concern
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="new-concern-form">
+                        <div class="mb-3">
+                            <label for="concern-booking" class="form-label">Related Booking (Optional)</label>
+                            <select class="form-select" id="concern-booking">
+                                <option value="">Select a booking (optional)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="concern-type" class="form-label">Concern Type</label>
+                            <select class="form-select" id="concern-type" required>
+                                <option value="">Select concern type</option>
+                                <option value="booking_issue">Booking Issue</option>
+                                <option value="refund_request">Refund Request</option>
+                                <option value="train_inquiry">Train Inquiry</option>
+                                <option value="complaint">Complaint</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="concern-priority" class="form-label">Priority</label>
+                            <select class="form-select" id="concern-priority">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="concern-subject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="concern-subject" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="concern-description" class="form-label">Description</label>
+                            <textarea class="form-control" id="concern-description" rows="5" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="submitConcern()">
+                        <i class="fas fa-paper-plane me-1"></i>Submit Concern
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Concern Detail Modal -->
+    <div class="modal fade" id="concernDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="concern-detail-title">Concern Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="concern-detail-body">
+                    <!-- Dynamic content -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/concerns.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/modules.js"></script>
+</body>
+</html>
