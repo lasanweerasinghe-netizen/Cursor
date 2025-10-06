@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Domain models for Customer Concern Management
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  fullName      String
+  role          UserRole  @default(PASSENGER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  concerns      Concern[]
+  reviews       Review[]
+  resolvedConcerns Concern[] @relation("ResolvedBy")
+  processedRefunds Refund[]  @relation("ProcessedBy")
+  bookings         Booking[]
+  activities       ConcernActivity[]
+}
+
+model Concern {
+  id                String         @id @default(cuid())
+  passengerId       String
+  bookingId         String?
+  bookingRef        String
+  subject           String
+  description       String
+  status            ConcernStatus  @default(OPEN)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  // Resolution data
+  resolutionNote    String?
+  resolvedById      String?
+  resolvedAt        DateTime?
+
+  // Refund linkage (optional)
+  refund            Refund?
+
+  // Relations
+  passenger         User           @relation(fields: [passengerId], references: [id])
+  resolvedBy        User?          @relation("ResolvedBy", fields: [resolvedById], references: [id])
+  booking           Booking?       @relation(fields: [bookingId], references: [id])
+  activities        ConcernActivity[]
+}
+
+model Refund {
+  id            String        @id @default(cuid())
+  concernId     String        @unique
+  bookingRef    String
+  amountCents   Int
+  currency      String        @default("USD")
+  status        RefundStatus  @default(PENDING)
+  reason        String
+  processedById String?
+  processedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  concern       Concern       @relation(fields: [concernId], references: [id])
+  processedBy   User?         @relation("ProcessedBy", fields: [processedById], references: [id])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  passengerId String
+  rating      Int
+  comment     String?
+  createdAt   DateTime @default(now())
+
+  passenger   User     @relation(fields: [passengerId], references: [id])
+}
+
+model Booking {
+  id            String    @id @default(cuid())
+  bookingRef    String    @unique
+  passengerId   String
+  trainNo       String
+  departureTime DateTime
+  seatNo        String?
+  status        String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  passenger     User      @relation(fields: [passengerId], references: [id])
+  concerns      Concern[]
+}
+
+model ConcernActivity {
+  id         String         @id @default(cuid())
+  concernId  String
+  actorId    String
+  action     ConcernAction
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  concern    Concern        @relation(fields: [concernId], references: [id])
+  actor      User           @relation(fields: [actorId], references: [id])
+}
+
+enum UserRole {
+  PASSENGER
+  CSE // Customer Service Executive
+  ADMIN
+}
+
+enum ConcernStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum ConcernAction {
+  CREATED
+  STATUS_CHANGED
+  MESSAGE
+  REFUND_CREATED
+  REFUND_STATUS_CHANGED
+  RESOLVED
+}
