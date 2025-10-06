@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - Train System</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Train Ticket System - Login</h1>
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+      <form method="post" action="/login">
+        <label>Email</label>
+        <input name="email" type="email" value="<%= process.env.NODE_ENV === 'development' ? 'passenger@example.com' : '' %>" required />
+        <label>Password</label>
+        <input name="password" type="password" value="<%= process.env.NODE_ENV === 'development' ? 'password123' : '' %>" required />
+        <button type="submit">Login</button>
+      </form>
+      <p>Demo users:</p>
+      <ul>
+        <li>Passenger: passenger@example.com / password123</li>
+        <li>CSE: cse@example.com / password123</li>
+      </ul>
+    </div>
+  </body>
+</html>

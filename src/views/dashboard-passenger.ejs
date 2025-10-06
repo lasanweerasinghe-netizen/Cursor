@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Passenger Dashboard</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <form method="post" action="/logout" style="float:right"><button>Logout</button></form>
+      <h1>Welcome, <%= user.id %></h1>
+
+      <section>
+        <h2>Create Concern</h2>
+        <form id="concernForm">
+          <input type="text" name="subject" placeholder="Subject" required />
+          <textarea name="description" placeholder="Describe your issue" required></textarea>
+          <select name="priority">
+            <option>LOW</option>
+            <option>MEDIUM</option>
+            <option>HIGH</option>
+          </select>
+          <button type="submit">Submit</button>
+        </form>
+        <div id="concernResult"></div>
+      </section>
+
+      <section>
+        <h2>My Concerns</h2>
+        <button id="loadConcerns">Refresh</button>
+        <ul id="concernsList"></ul>
+      </section>
+
+      <section>
+        <h2>Booking Lookup</h2>
+        <form id="pnrForm">
+          <input type="text" name="pnr" placeholder="PNR" />
+          <button type="submit">Lookup</button>
+        </form>
+        <pre id="pnrResult"></pre>
+      </section>
+
+      <section>
+        <h2>Train Status</h2>
+        <form id="trainForm">
+          <input type="text" name="number" placeholder="Train Number" />
+          <button type="submit">Get Status</button>
+        </form>
+        <pre id="trainResult"></pre>
+      </section>
+    </div>
+
+    <script>
+      async function api(path, opts={}) {
+        const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', ...opts });
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+      }
+
+      document.getElementById('concernForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const body = JSON.stringify({ subject: form.subject.value, description: form.description.value, priority: form.priority.value });
+        const r = await api('/api/concerns', { method: 'POST', body });
+        document.getElementById('concernResult').textContent = 'Created concern #' + r.id;
+      });
+
+      async function loadConcerns(){
+        const r = await api('/api/concerns');
+        const ul = document.getElementById('concernsList');
+        ul.innerHTML='';
+        r.concerns.forEach(c=>{
+          const li = document.createElement('li');
+          li.textContent = `#${c.id} [${c.status}] ${c.subject}`;
+          ul.appendChild(li);
+        });
+      }
+      document.getElementById('loadConcerns').addEventListener('click', loadConcerns);
+
+      document.getElementById('pnrForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const pnr = e.target.pnr.value;
+        try { 
+          const r = await api('/api/bookings/by-pnr/' + encodeURIComponent(pnr));
+          document.getElementById('pnrResult').textContent = JSON.stringify(r.booking, null, 2);
+        } catch(err){ document.getElementById('pnrResult').textContent = 'Not found'; }
+      });
+
+      document.getElementById('trainForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const number = e.target.number.value;
+        try { 
+          const r = await api('/api/trains/by-number/' + encodeURIComponent(number));
+          document.getElementById('trainResult').textContent = JSON.stringify(r, null, 2);
+        } catch(err){ document.getElementById('trainResult').textContent = 'Not found'; }
+      });
+    </script>
+  </body>
+</html>
